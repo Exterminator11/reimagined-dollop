@@ -139,7 +139,10 @@ def assign_tracts(frame, tracts):
     valid = lon.between(-74.3, -73.65) & lat.between(40.45, 40.95)
     frame["latitude"], frame["longitude"] = lat, lon
     frame["has_valid_coordinates"] = valid
-    points = gpd.GeoDataFrame(geometry=gpd.points_from_xy(lon[valid], lat[valid]), crs=4326)
+    # points_from_xy returns an unindexed GeometryArray. Retain source row labels:
+    # dropping invalid coordinates otherwise shifts every later tract assignment.
+    points = gpd.GeoDataFrame(geometry=gpd.points_from_xy(lon[valid], lat[valid]),
+                             index=frame.index[valid], crs=4326)
     tracts = tracts.to_crs(4326)
     hits = gpd.sjoin(points, tracts[["geoid", "geometry"]], how="left", predicate="intersects")
     counts = hits.groupby(level=0).geoid.count()

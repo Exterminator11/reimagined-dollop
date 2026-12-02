@@ -34,3 +34,13 @@ python data_preperation/download_kaggle.py
 ```
 
 See [credential troubleshooting and configuration](data_preperation/README.md#credentials-do-this-first) for Census activation, invalid-key errors, environment-variable precedence, and upload retries.
+
+## Analysis notebooks
+
+[Findings and proposal status](findings.md) links to the four executed notebooks.
+Install analysis dependencies with `python -m pip install -r requirements.txt` and run each notebook from the repository root.
+
+The notebooks use the data preparation outputs and raw source cache under `data_preperation/work/`.
+Problem 1 also uses the [2020 New York tract Gazetteer](https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2020_Gazetteer/2020_gaz_tracts_36.txt) saved under that work directory. Problem 2 loads the 2020 NYC census block polygons from the work cache or downloads them from NYC Open Data. Problem 4 uses the original 311 cache for the weekly queue's early-2026 follow-up.
+
+The mechanism checks in Problems 1 and 3 also cache NYC 311 resolution messages and NOAA Central Park temperatures. Each notebook fetches its public source if its local copy is missing.

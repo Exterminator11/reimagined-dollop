@@ -10,11 +10,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import geopandas as gpd
 import pandas as pd
 from shapely.geometry import Polygon
-from pipeline import merge_sources, normalize_bbl, download_table, fetch_json
+from pipeline import merge_sources, normalize_bbl, download_table, fetch_json, assign_tracts
 from publish_kaggle import publish, ARTIFACTS
 
 
 class MergeTests(unittest.TestCase):
+    def test_tract_assignment_preserves_source_index_after_invalid_coordinates(self):
+        frame = pd.DataFrame({"longitude": [-74.0, None, -73.8],
+                              "latitude": [40.7, 40.7, 40.7]}, index=[10, 20, 30])
+        tracts = gpd.GeoDataFrame({"geoid": ["west", "east"]}, geometry=[
+            Polygon([(-74.1, 40.6), (-73.9, 40.6), (-73.9, 40.8), (-74.1, 40.8)]),
+            Polygon([(-73.85, 40.6), (-73.7, 40.6), (-73.7, 40.8), (-73.85, 40.8)])
+        ], crs=4326)
+        result = assign_tracts(frame, tracts)
+        self.assertEqual(result.loc[10, "tract_geoid"], "west")
+        self.assertTrue(pd.isna(result.loc[20, "tract_geoid"]))
+        self.assertEqual(result.loc[30, "tract_geoid"], "east")
+
     def test_long_kaggle_title_fails_before_staging_or_upload(self):
         with patch("publish_kaggle.kaggle_command") as command:
             with self.assertRaisesRegex(ValueError, "6–50"):
