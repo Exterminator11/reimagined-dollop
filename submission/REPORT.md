@@ -1,6 +1,6 @@
 # Using NYC 311 reports to prioritize housing follow-up
 
-**Start here.** Open [Figures.html](Figures.html) in a browser to see all eight charts offline. Each notebook below includes the calculations and saved results. You can read them without running the analysis.
+Read the four findings below, then open [Figures.html](Figures.html) to see the eight charts offline. For a closer look, [the supporting analysis](findings.md) covers all four experiments. Each notebook includes the code and saved results.
 
 We studied 1,725,894 housing requests filed in 2023–2025. Several tickets can come from the same property, so we asked when counting properties changes where the city would direct staff.
 

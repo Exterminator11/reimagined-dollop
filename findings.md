@@ -1,14 +1,35 @@
-# NYC 311 housing complaints · Four findings
+# Supporting evidence for the four experiments
+
+Start with [REPORT.md](REPORT.md) for the main results. This companion explains how we checked whether the findings held when we changed the way we counted complaints.
 
 Analysis covers 1,725,894 requests across six selected NYC 311 categories, created in 2023–2025. Each finding has an executed notebook with methods, checks, and a figure. A property is a tax lot and can contain multiple buildings. Recorded closure, complaint overlap, and later reporting describe what entered the administrative records. Physical repairs and unreported conditions are unobserved. [Project proposal](Project%20Proposal-2.pdf)
 
-## 1. Demographic equity
+## 1. How does neighborhood income relate to reporting and closure?
 
-**Heat or hot water accounted for 55 of every 100 requests in lower-income tracts and 42 in higher-income tracts in 2025**, among the six categories studied. Repeated calls could inflate that comparison. When nearby reports of the same category at the same property were grouped into episodes, heat still accounted for 38 of every 100 episodes in lower-income tracts and 28 in higher-income tracts. On the same eligible tickets before grouping, the shares were 55.2% and 43.7%. The ordering appeared in 2023 and 2024 as well. [Problem 1 answers](problem1_findings.md)
+**Heat or hot water accounted for 55 of every 100 requests in lower-income tracts and 42 in higher-income tracts in 2025**, among the six categories studied. Repeated calls could inflate that comparison. When nearby reports of the same category at the same property were grouped into episodes, heat still accounted for 38 of every 100 episodes in lower-income tracts and 28 in higher-income tracts. On the same eligible tickets before grouping, the shares were 55.2% and 43.7%. The ordering appeared in 2023 and 2024 as well.
 
 **About four extra unsanitary-condition tickets per 100 remained open after two weeks in higher-income tracts.** The adjusted high-minus-low tract income contrast was **4.07 percentage points** (95% tract-clustered interval **2.60–5.54**) in 230,337 eligible HPD requests from 2024–2025. The comparison accounts for complaint detail, property age and size, prior reports, borough, season, year, density, and renter share. The direction held at 7 and 30 days, in both years, and under logistic standardization. Giving each property equal total weight produced a 4.89-point gap (95% interval 3.66–6.12).
 
-### Which complaint details and recorded outcomes contribute to the gap?
+### What changes when we group repeated reports?
+
+| 2025 measure | Lowest income third | Middle third | Highest third |
+|---|---:|---:|---:|
+| Heat requests per 1,000 occupied homes | 150 | 94 | 44 |
+| Heat share of six-category requests | 54.5% | 50.5% | 42.3% |
+| Heat share among episode-eligible tickets | 55.2% | 51.7% | 43.7% |
+| Heat share of six-category episodes | 37.7% | 33.0% | 27.9% |
+
+We grouped reports of the same category at the same lot whenever consecutive reports were at most seven days apart. Comparing the last two rows shows how grouping narrowed the gap between the lowest and highest income thirds from 11.5 to 9.8 percentage points.
+
+### How often did another heat report follow closure?
+
+In 2025, 79% of eligible closed heat tickets in lower-income tracts had another heat report within 30 days, compared with 69% in higher-income tracts. A different household on the same lot could have filed the later report.
+
+Frequently reported lots carry more weight when we count tickets. In the sample with consistent geography and complete follow-up, the repeat rate was 77% per ticket and 67% when simultaneous closures at the same lot counted once. Giving each lot equal weight reduced the average to 33%.
+
+### Which cases contributed to the gap in unsanitary-condition closures?
+
+Among closed tickets, median closure took 12.5 days in higher-income tracts and 9.5 in lower-income tracts. The slowest tenth took at least 81 and 54 days, respectively. The 14-day comparison also includes tickets that remained open.
 
 The raw gap was 7.94 points. A tract-bootstrap decomposition attributes **0.65 points** to complaint-detail mix (95% CI **0.03 to 1.26**) and **7.29 points** to differences within details (95% CI **5.21 to 9.52**). Comparing tickets filed in the same borough and week, the adjusted gap was **5.29 points for pests** (95% CI **3.21 to 7.38**) and **6.53 for garbage or recycling storage** (95% CI **2.30 to 10.76**). Both estimates remained significant after Holm correction across four details.
 
@@ -16,7 +37,7 @@ Matching 166,425 unchanged closure timestamps or open records to NYC 311 resolut
 
 **Recommendation.** Examine how HPD processes unsanitary-condition requests. **Avoid** a single income ranking of service performance across categories. The same adjusted two-week comparison was close to zero for plumbing and heat. [Notebook 1](problem1.ipynb)
 
-## 2. Connected housing complaints
+## 2. Which complaints arrive together?
 
 **Plumbing and unsanitary complaints shared a property-month 44% more often than expected in 2025.** There were **18,418 observed co-report months versus 12,757 expected** after shuffling active months within each property-quarter while preserving how often that property reported each category. The property-bootstrap interval was **43%–46% more**. The 2023–2024 result was 45% more. In 2025, 50.8% of property-months with plumbing also had an unsanitary report.
 
@@ -26,7 +47,7 @@ The excess is concentrated at intake time. **91.2%** of the observed property-mo
 
 **Recommendation.** Test joint review of tickets that arrive together at the same property. The timing supports reviewing them as a reporting episode, with the physical relationship unresolved. Properties with a paired month had a median of 25 units, compared with 8 for other properties reporting either category. **Avoid** a plumbing-first alert because each category led about half the pairs within 7, 14 and 30 days when same-day pairs were excluded. Avoid the general rodent–waste–sewer rule. For example, waste–rodent lift was 0.49 in active census block-months and 2.04 when quiet months entered the denominator. [Notebook 2](problem2.ipynb)
 
-## 3. Persistent hotspots
+## 3. Where do winter heat complaints return?
 
 **Returning winter clusters recovered 70% of the Q1 2025 heat-report footprint.** The rule selected cells that clustered in Q1 of both 2023 and 2024. Using the same 1,822-cell budget, raw ticket volume recovered **61%** and Q1-only raw volume recovered **60%**. Requiring clustering in six of eight discovery quarters recovered **22%** with a smaller list. Of the 1,275 winter-rule cells outside that smaller list, 1,228 clustered again in Q1 2025.
 
@@ -38,7 +59,7 @@ There is also a temperature signal within calendar months. A **10°F drop** in t
 
 **Recommendation.** Test property-based spatial rankings for winter planning. Keep the latest-winter nearby-lot rule as a simpler benchmark and the smaller broad-persistence footprint as a core. The repeated-Q1 rule beat both volume benchmarks under all six spatial settings. **Avoid** raw ticket density as the primary definition of persistence. At the main settings it marked 1,283 cells in at least nine quarters, compared with 931 for episodes and 503 for distinct properties. The return test covers one winter. [Notebook 3](problem3.ipynb)
 
-## 4. Post-closure recurrence and priority queues
+## 4. How should staff allocate follow-up slots?
 
 **One slot per property per week surfaced about eight times as many property-weeks with a later report.** In the 2025 simulation, the same recurrence score and **47,883 available slots** yielded **4,737** such property-weeks when ranking individual tickets and **38,932** when keeping one ticket per property per week. The outcome was a same-category report within 30 days after weekly dispatch. A five-week cooldown kept outcome windows disjoint for each property and still surfaced **28,822** property-weeks at the same capacity.
 

@@ -1,7 +1,13 @@
 # NYC 311 housing complaints
 
-1. Open NYC_311_Report.pdf in the submission ZIP for the full paper. [REPORT.md](REPORT.md) summarizes the findings and links to each experiment.
-2. Open [Figures.html](Figures.html) in a browser to see all eight figures offline.
-3. To rerun the analysis, follow the commands in [REPORT.md](REPORT.md#reproduce-the-analysis). The ZIP includes the data. A Git checkout alone does not include the data or the PDF.
+**Start with [REPORT.md](REPORT.md)** for a short summary of all four experiments and instructions for reproducing the analysis.
 
-The four notebooks contain the code and saved results. For additional sensitivity checks, see [findings.md](findings.md) and [problem1_findings.md](problem1_findings.md). The [data preparation guide](data_preperation/README.md) describes how the source records were collected.
+| To explore | Open |
+|---|---|
+| Full paper | NYC_311_Report.pdf in the submission ZIP |
+| All eight charts | [Figures.html](Figures.html) in a browser |
+| Additional checks for all four experiments | [findings.md](findings.md) |
+| Code and saved results | [Neighborhood comparisons](problem1.ipynb), [complaint pairs](problem2.ipynb), [winter hotspots](problem3.ipynb), [weekly follow-up](problem4.ipynb) |
+| Data sources and preparation | [Data preparation guide](data_preperation/README.md) |
+
+The ZIP includes the data and final PDF. The Git checkout omits both.
