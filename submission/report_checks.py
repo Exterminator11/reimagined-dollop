@@ -304,6 +304,91 @@ def verify(out, read):
         [volume, q.later.iloc[1] - volume, q.later.iloc[1] - q.later.iloc[0]],
         [35312, 3620, 34195],
     )
+    # Additional comparisons requested in the project proposal.
+    groups = read(1, 9, 3)
+    for dimension, expected in [
+        ("density_group", [41, 127]),
+        ("renter_group", [35, 153]),
+    ]:
+        check(
+            dimension + " heat rates",
+            groups.loc[dimension].set_index("category").loc[heat, ["Low", "High"]],
+            expected,
+        )
+    medians = read(1, 12, 2)
+    check(
+        "Unsanitary median closure days",
+        medians[
+            (medians.dimension == "income_group")
+            & (medians.category == "UNSANITARY CONDITION")
+        ]
+        .set_index("group_name")
+        .loc[["Low", "High"], "median_days"],
+        [9.5, 12.5],
+        1,
+    )
+    check(
+        "Paired vs other properties",
+        read(2, 6).sort_values("paired")[["median_units", "median_built"]],
+        [[8, 1928], [25, 1928]],
+    )
+    check("Plumbing and unsanitary lift", pair["lift"], 1.78, 2)
+    check(
+        "Validation average precision",
+        read(4, 5).loc[
+            ["Forest", "Tree", "Logistic", "Category-season"], "average precision"
+        ],
+        [0.8754, 0.8691, 0.8572, 0.7052],
+        4,
+    )
+    check(
+        "Mean predicted and observed",
+        models.loc["2025 test"].iloc[1][["mean predicted", "observed"]],
+        [0.5619, 0.569],
+        4,
+    )
+    check(
+        "False positive rates",
+        read(4, 5, 3)
+        .set_index("income group")
+        .loc[["Low", "High"], "false positive rate"]
+        * 100,
+        [26.8, 14.7],
+        1,
+    )
+    check(
+        "Logistic history and violations",
+        read(4, 7)["average precision"],
+        [0.7845, 0.8915, 0.8907],
+        4,
+    )
+    check(
+        "Logistic demographic comparison",
+        read(4, 7, 2).loc["2025 test", "average precision"],
+        [0.8883, 0.8894],
+        4,
+    )
+    check(
+        "Observed 30, 60 and 90 day recurrence",
+        read(4, 7, 3)["observed"] * 100,
+        [56.9, 64.4, 68.4],
+        1,
+    )
+    capped = alternatives[
+        (alternatives.rate == 0.1) & alternatives["one per property"]
+    ].set_index("strategy")
+    check(
+        "Severity and need ranking",
+        capped.loc["Severity, recurrence and need", "positive property-weeks"],
+        37729,
+    )
+    check(
+        "Lower-income share of slots",
+        capped.loc[["Recurrence", "Severity, recurrence and need"], "low-income share"]
+        * 100,
+        [60.8, 66.6],
+        1,
+    )
     # The worked example is illustrative. Only the top three scores affect two slots.
     candidates = pd.DataFrame({"lot": ["A", "A", "B"], "score": [0.90, 0.85, 0.80]})
     ranked = candidates.sort_values("score", ascending=False)

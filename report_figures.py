@@ -15,6 +15,67 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent
 
 
+def plot_gaps(data, path):
+    """Show both adjusted outcomes on a common percentage-point scale."""
+    order = ["HEAT/HOT WATER", "PLUMBING", "UNSANITARY CONDITION"]
+    estimates = data[data.model.eq("+ complaint detail")]
+    fig, ax = plt.subplots(figsize=(9, 3.65))
+    fig.subplots_adjust(left=0.245, right=0.965, bottom=0.24, top=0.79)
+    ax.axhspan(0.5, 1.5, color="#f2f6f8")
+    ax.axvline(0, color="#586471", lw=1.3)
+    for outcome, offset, label, color, marker in [
+        ("not_closed_14d", 0.16, "Still open at 14 days", "#994218", "o"),
+        ("recurrence_30d", -0.16, "Repeat within 30 days", "#006b78", "D"),
+    ]:
+        subset = (
+            estimates[estimates.outcome.eq(outcome)].set_index("category").loc[order]
+        )
+        x = subset.high_minus_low_income_pp
+        y = np.arange(2, -1, -1) + offset
+        ax.errorbar(
+            x,
+            y,
+            xerr=[x - subset.lower_95_pp, subset.upper_95_pp - x],
+            fmt=marker,
+            label=label,
+            color=color,
+            lw=2.3,
+            capsize=4,
+            ms=7,
+        )
+        for v, hi, yi in zip(x, subset.upper_95_pp, y):
+            ax.text(
+                max(hi, 0) + 0.18,
+                yi,
+                f"{v:+.2f}".replace("-", "−"),
+                va="center",
+                fontsize=12.5,
+                color=color,
+                weight="bold",
+            )
+    ax.set(
+        yticks=[2, 1, 0],
+        yticklabels=["Heat / hot water", "Plumbing", "Unsanitary"],
+        ylim=(-0.5, 2.5),
+        xlim=(-4, 7.4),
+        xticks=[-4, -2, 0, 2, 4, 6],
+    )
+    ax.tick_params(length=0, labelsize=13, pad=8)
+    ax.spines[:].set_visible(False)
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", color="#d8e0e5")
+    fig.legend(loc="upper center", ncol=2, frameon=False, fontsize=13)
+    fig.text(
+        0.5,
+        0.025,
+        "Higher-income minus lower-income tracts (percentage points)",
+        ha="center",
+        fontsize=13,
+    )
+    fig.savefig(path, dpi=210)
+    plt.close(fig)
+
+
 def build(out):
     def read(problem, cell, item=1):
         return pd.read_csv(
@@ -57,7 +118,7 @@ def build(out):
     fig.savefig(out / "figure_2.png", dpi=200)
     plt.close(fig)
 
-    shutil.copyfile(out / "problem1/cell_31_1.png", out / "figure_3.png")
+    plot_gaps(read(1, 23, 2), out / "figure_3.png")
     shutil.copyfile(out / "problem3/cell_06_1.png", out / "figure_5.png")
     pairs = read(2, 4)
     row = pairs.loc[
@@ -219,8 +280,8 @@ def write_gallery(out):
             "Rates use occupied homes as the denominator. Several reports may come from one home.",
         ),
         (
-            "Reporting, closure and recurrence",
-            "The last two panels show higher-income minus lower-income estimates. Error bars show 95% confidence intervals.",
+            "Closure and repeat reports by tract income",
+            "Positive gaps mean higher rates in higher-income tracts. Lines mark 95% confidence intervals.",
         ),
         (
             "Plumbing and unsanitary complaints",
