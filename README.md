@@ -2,7 +2,11 @@
 
 Download, merge, and share the project's 311, property, housing-violation and neighborhood data using the [data preparation pipeline](data_preperation/README.md).
 
-## Quick start
+## Read the report
+
+Start with [REPORT.md](REPORT.md) for the findings, the four notebooks and instructions for running the analysis. Open [Figures.html](Figures.html) locally to view all eight charts in one place. The bundled data requires no API keys.
+
+## Build a new data extract
 
 ```bash
 python3 -m venv .venv

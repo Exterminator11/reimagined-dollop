@@ -1,0 +1,12 @@
+duckdb
+numpy
+pandas
+matplotlib
+geopandas
+statsmodels
+scipy
+ipykernel
+pyarrow
+pyproj
+scikit-learn
+requests

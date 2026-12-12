@@ -1,0 +1,16 @@
+duckdb==1.5.6
+numpy==2.5.4
+pandas==3.0.6
+matplotlib==3.11.2
+geopandas==1.2.0
+statsmodels==0.15.0
+scipy==1.18.1
+ipykernel==7.4.0
+pyarrow==26.0.0
+pyproj==3.8.0
+scikit-learn==1.9.1
+requests==2.34.2
+ipython==9.18.1
+patsy==1.0.3
+shapely==2.2.0
+pyogrio==0.13.0
